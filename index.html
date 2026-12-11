@@ -50,8 +50,12 @@
       </section>
 
       <section class="panel settings-panel">
-        <h2>Layout</h2>
+        <div class="panel-heading layout-heading">
+          <h2>Layout</h2>
+          <button class="text-button" id="autoLayoutButton" title="Suggest a layout for all loaded textures">Auto arrange</button>
+        </div>
         <p class="layout-hint">Use operators like <code>128*2</code> in any number field.</p>
+        <p class="app-status" id="appStatus" role="status" aria-live="polite"></p>
         <div class="field-grid">
           <label class="field">
             <span>Columns</span>
@@ -98,6 +102,14 @@
 
     <section class="canvas-area">
       <div class="canvas-toolbar">
+        <div class="tool-group history-controls">
+          <button class="tool-button" id="undoButton" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a6 6 0 0 1 0 12h-2"/></svg>
+          </button>
+          <button class="tool-button" id="redoButton" aria-label="Redo" title="Redo (Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a6 6 0 0 0 0 12h2"/></svg>
+          </button>
+        </div>
         <div class="tool-group">
           <button class="tool-button active" id="zoomOut" aria-label="Zoom out">
             <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M7 10h6m1.5 1.5L20 17"/></svg>

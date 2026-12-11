@@ -17,6 +17,82 @@ const transparentInput = document.getElementById('transparentInput');
 
 let frames = [];
 let zoom = 1;
+const undoStack = [];
+const redoStack = [];
+let historyBaseline;
+
+function captureSnapshot() {
+  return {
+    frames: frames.slice(),
+    columns: columnsInput.value,
+    rows: rowsInput.value,
+    width: widthInput.value,
+    height: heightInput.value,
+    padding: paddingInput.value,
+    margin: marginInput.value,
+    transparent: transparentInput.checked
+  };
+}
+
+function snapshotsEqual(first, second) {
+  return first.frames.length === second.frames.length
+    && first.frames.every((frame, index) => frame === second.frames[index])
+    && first.columns === second.columns
+    && first.rows === second.rows
+    && first.width === second.width
+    && first.height === second.height
+    && first.padding === second.padding
+    && first.margin === second.margin
+    && first.transparent === second.transparent;
+}
+
+function updateHistoryButtons() {
+  document.getElementById('undoButton').disabled = undoStack.length === 0;
+  document.getElementById('redoButton').disabled = redoStack.length === 0;
+}
+
+function commitHistory() {
+  const current = captureSnapshot();
+  if (!historyBaseline || snapshotsEqual(historyBaseline, current)) return;
+  undoStack.push(historyBaseline);
+  if (undoStack.length > 100) undoStack.shift();
+  redoStack.length = 0;
+  historyBaseline = current;
+  updateHistoryButtons();
+}
+
+function restoreSnapshot(snapshot) {
+  frames = snapshot.frames.slice();
+  columnsInput.value = snapshot.columns;
+  rowsInput.value = snapshot.rows;
+  widthInput.value = snapshot.width;
+  heightInput.value = snapshot.height;
+  paddingInput.value = snapshot.padding;
+  marginInput.value = snapshot.margin;
+  transparentInput.checked = snapshot.transparent;
+  historyBaseline = captureSnapshot();
+  renderFrames();
+  drawSheet();
+  updateHistoryButtons();
+}
+
+function undo() {
+  commitHistory();
+  if (!undoStack.length) return;
+  redoStack.push(captureSnapshot());
+  restoreSnapshot(undoStack.pop());
+}
+
+function redo() {
+  commitHistory();
+  if (!redoStack.length) return;
+  undoStack.push(captureSnapshot());
+  restoreSnapshot(redoStack.pop());
+}
+
+function setStatus(message) {
+  document.getElementById('appStatus').textContent = message;
+}
 
 function evaluateArithmetic(expression) {
   expression = expression.trim();
@@ -87,21 +163,51 @@ function clampNumber(input, fallback = 1) {
   return Number.isFinite(value) ? Math.max(Number(input.min || 0), Math.min(Number(input.max || 100000), value)) : fallback;
 }
 
-function loadFiles(fileList) {
-  const files = [...fileList].filter(file => file.type.startsWith('image/'));
-  files.forEach(file => {
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = event => {
-      const img = new Image();
-      img.onload = () => {
-        frames.push({ name: file.name, img, url: event.target.result });
-        renderFrames();
-        drawSheet();
-      };
-      img.src = event.target.result;
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error(`Could not read ${file.name}`));
     };
+    reader.onerror = () => reject(reader.error || new Error(`Could not read ${file.name}`));
     reader.readAsDataURL(file);
   });
+}
+
+function decodeImage(url, name) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve({ name, img, url });
+    img.onerror = () => reject(new Error(`Could not decode ${name}`));
+    img.src = url;
+  });
+}
+
+async function loadFiles(fileList) {
+  const files = [...fileList];
+  const imageFiles = files.filter(file => file.type.startsWith('image/'));
+  if (!imageFiles.length) {
+    if (files.length) setStatus('No supported images found.');
+    return;
+  }
+
+  const results = await Promise.allSettled(imageFiles.map(async file => {
+    const url = await readFileAsDataURL(file);
+    return decodeImage(url, file.name);
+  }));
+  const loadedFrames = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+  const failedFiles = results
+    .map((result, index) => result.status === 'rejected' ? imageFiles[index].name : null)
+    .filter(Boolean);
+
+  if (loadedFrames.length) {
+    frames.push(...loadedFrames);
+    renderFrames();
+    drawSheet();
+    commitHistory();
+  }
+  setStatus(failedFiles.length ? `Could not load: ${failedFiles.join(', ')}` : `${loadedFrames.length} texture${loadedFrames.length === 1 ? '' : 's'} added.`);
 }
 
 function renderFrames() {
@@ -122,6 +228,7 @@ function renderFrames() {
       frames.splice(index, 1);
       renderFrames();
       drawSheet();
+      commitHistory();
     });
     item.addEventListener('dragstart', event => event.dataTransfer.setData('text/plain', index));
     item.addEventListener('dragover', event => event.preventDefault());
@@ -129,11 +236,12 @@ function renderFrames() {
       event.preventDefault();
       const from = Number(event.dataTransfer.getData('text/plain'));
       const to = Number(item.dataset.index);
-      if (from === to) return;
+      if (!Number.isInteger(from) || from < 0 || from >= frames.length || from === to) return;
       const [moved] = frames.splice(from, 1);
       frames.splice(to, 0, moved);
       renderFrames();
       drawSheet();
+      commitHistory();
     });
     frameList.appendChild(item);
   });
@@ -148,6 +256,47 @@ function getLayout() {
     padding: clampNumber(paddingInput, 0),
     margin: clampNumber(marginInput, 0)
   };
+}
+
+function suggestLayout() {
+  if (!frames.length) {
+    setStatus('Add textures before arranging a sprite sheet.');
+    return;
+  }
+
+  const width = Math.min(2048, Math.max(...frames.map(frame => frame.img.naturalWidth)));
+  const height = Math.min(2048, Math.max(...frames.map(frame => frame.img.naturalHeight)));
+  const count = frames.length;
+  const padding = clampNumber(paddingInput, 0);
+  const margin = clampNumber(marginInput, 0);
+  let bestLayout = null;
+
+  for (let columns = 1; columns <= Math.min(50, count); columns++) {
+    const rows = Math.ceil(count / columns);
+    if (rows > 50) continue;
+
+    const sheetWidth = margin * 2 + columns * width + (columns - 1) * padding;
+    const sheetHeight = margin * 2 + rows * height + (rows - 1) * padding;
+    const unusedSlots = columns * rows - count;
+    const shapePenalty = Math.abs(Math.log(sheetWidth / sheetHeight));
+    const score = unusedSlots * 2 + shapePenalty * 2;
+    if (!bestLayout || score < bestLayout.score) {
+      bestLayout = { columns, rows, score };
+    }
+  }
+
+  if (!bestLayout) {
+    setStatus('A maximum of 2,500 textures can be arranged at once.');
+    return;
+  }
+
+  widthInput.value = String(width);
+  heightInput.value = String(height);
+  columnsInput.value = String(bestLayout.columns);
+  rowsInput.value = String(bestLayout.rows);
+  drawSheet();
+  commitHistory();
+  setStatus(`Suggested a ${bestLayout.columns}-column × ${bestLayout.rows}-row layout for ${count} textures. Adjust the settings or drag frames to refine it.`);
 }
 
 function drawSheet() {
@@ -195,7 +344,10 @@ function applyZoom() {
   document.getElementById('zoomValue').textContent = `${Math.round(zoom * 100)}%`;
 }
 
-fileInput.addEventListener('change', event => loadFiles(event.target.files));
+fileInput.addEventListener('change', event => {
+  loadFiles(event.target.files);
+  event.target.value = '';
+});
 ['dragenter','dragover'].forEach(name => dropZone.addEventListener(name, event => {
   event.preventDefault();
   dropZone.classList.add('dragging');
@@ -207,9 +359,11 @@ fileInput.addEventListener('change', event => loadFiles(event.target.files));
 dropZone.addEventListener('drop', event => loadFiles(event.dataTransfer.files));
 
 document.getElementById('clearButton').addEventListener('click', () => {
+  if (!frames.length) return;
   frames = [];
   renderFrames();
   drawSheet();
+  commitHistory();
 });
 
 [columnsInput, rowsInput, widthInput, heightInput, paddingInput, marginInput].forEach(input => {
@@ -223,9 +377,31 @@ document.getElementById('clearButton').addEventListener('click', () => {
     input.value = String(value);
     drawSheet();
   });
+  input.addEventListener('change', commitHistory);
 });
 transparentInput.addEventListener('input', drawSheet);
-transparentInput.addEventListener('change', drawSheet);
+transparentInput.addEventListener('change', () => {
+  drawSheet();
+  commitHistory();
+});
+
+document.getElementById('undoButton').addEventListener('click', undo);
+document.getElementById('redoButton').addEventListener('click', redo);
+document.getElementById('autoLayoutButton').addEventListener('click', suggestLayout);
+document.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 'z' && event.shiftKey) {
+    event.preventDefault();
+    redo();
+  } else if (key === 'z') {
+    event.preventDefault();
+    undo();
+  } else if (key === 'y') {
+    event.preventDefault();
+    redo();
+  }
+});
 
 document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(3, zoom + .25); applyZoom(); });
 document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(.25, zoom - .25); applyZoom(); });
@@ -260,4 +436,6 @@ themeButton.addEventListener('click', () => {
 const savedTheme = localStorage.getItem('sprite-sheet-theme');
 setTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
+historyBaseline = captureSnapshot();
+updateHistoryButtons();
 drawSheet();

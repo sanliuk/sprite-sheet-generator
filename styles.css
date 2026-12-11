@@ -103,6 +103,10 @@ button { cursor: pointer; }
 .layout-hint { margin: -9px 0 14px; color: var(--muted); font-size: 10px; }
 .layout-hint code { color: var(--accent-text); font-family: ui-monospace, monospace; }
 .panel-heading h2 { margin: 0; }
+.layout-heading { margin-bottom: 10px; }
+.settings-panel .layout-hint { margin: 0 0 12px; }
+.app-status { margin: -4px 0 10px; color: var(--accent-text); font-size: 10px; line-height: 1.35; }
+.app-status:empty { display: none; }
 .text-button { border: 0; background: none; color: var(--muted); font-size: 12px; padding: 4px; }
 .text-button:hover { color: var(--accent); }
 
@@ -198,6 +202,9 @@ button { cursor: pointer; }
 .tool-group { display: flex; gap: 4px; }
 .tool-button { width: 34px; height: 34px; border: 0; background: transparent; }
 .tool-button:hover { background: #f3f4f6; }
+.tool-button:disabled { opacity: .35; cursor: default; }
+.tool-button:disabled:hover { background: transparent; }
+.history-controls { margin-right: 8px; padding-right: 8px; border-right: 1px solid var(--line); }
 .zoom-value { height: 34px; min-width: 58px; border: 0; background: transparent; color: #626974; font-size: 11px; }
 .fit-button { height: 34px; display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: #626974; padding: 0 10px; font-size: 11px; }
 .fit-button svg { width: 14px; height: 14px; }
