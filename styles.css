@@ -190,6 +190,8 @@ button { cursor: pointer; }
 .unit-input { position: relative; }
 .unit-input input { padding-right: 32px; }
 .unit-input b { position: absolute; right: 10px; top: 11px; color: #9aa0aa; font-size: 10px; }
+.square-frame-option { display: flex; align-items: center; gap: 7px; margin: -2px 0 12px; color: var(--muted); font-size: 11px; cursor: pointer; }
+.square-frame-option input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent-dark); }
 
 .toggle-row { height: 54px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; cursor: pointer; }
 .toggle-row span { display: flex; flex-direction: column; }

@@ -14,9 +14,11 @@ const heightInput = document.getElementById('heightInput');
 const paddingInput = document.getElementById('paddingInput');
 const marginInput = document.getElementById('marginInput');
 const transparentInput = document.getElementById('transparentInput');
+const squareFrameInput = document.getElementById('squareFrameInput');
 
 let frames = [];
 let zoom = 1;
+let lastEditedFrameDimension = 'width';
 const undoStack = [];
 const redoStack = [];
 let historyBaseline;
@@ -30,7 +32,8 @@ function captureSnapshot() {
     height: heightInput.value,
     padding: paddingInput.value,
     margin: marginInput.value,
-    transparent: transparentInput.checked
+    transparent: transparentInput.checked,
+    squareFrame: squareFrameInput.checked
   };
 }
 
@@ -43,7 +46,8 @@ function snapshotsEqual(first, second) {
     && first.height === second.height
     && first.padding === second.padding
     && first.margin === second.margin
-    && first.transparent === second.transparent;
+    && first.transparent === second.transparent
+    && first.squareFrame === second.squareFrame;
 }
 
 function updateHistoryButtons() {
@@ -70,6 +74,7 @@ function restoreSnapshot(snapshot) {
   paddingInput.value = snapshot.padding;
   marginInput.value = snapshot.margin;
   transparentInput.checked = snapshot.transparent;
+  squareFrameInput.checked = snapshot.squareFrame;
   historyBaseline = captureSnapshot();
   renderFrames();
   drawSheet();
@@ -264,8 +269,11 @@ function suggestLayout(additionalStatus = '') {
     return;
   }
 
-  const width = Math.min(2048, Math.max(...frames.map(frame => frame.img.naturalWidth)));
-  const height = Math.min(2048, Math.max(...frames.map(frame => frame.img.naturalHeight)));
+  let width = Math.min(2048, Math.max(...frames.map(frame => frame.img.naturalWidth)));
+  let height = Math.min(2048, Math.max(...frames.map(frame => frame.img.naturalHeight)));
+  if (squareFrameInput.checked) {
+    width = height = Math.max(width, height);
+  }
   const count = frames.length;
   const padding = clampNumber(paddingInput, 0);
   const margin = clampNumber(marginInput, 0);
@@ -376,6 +384,12 @@ document.getElementById('clearButton').addEventListener('click', () => {
     const max = Number(input.max || 100000);
     const value = Math.max(min, Math.min(max, Math.trunc(result)));
     input.value = String(value);
+    if (input === widthInput || input === heightInput) {
+      lastEditedFrameDimension = input === widthInput ? 'width' : 'height';
+      if (squareFrameInput.checked) {
+        (input === widthInput ? heightInput : widthInput).value = String(value);
+      }
+    }
     drawSheet();
   });
   input.addEventListener('change', commitHistory);
@@ -383,6 +397,14 @@ document.getElementById('clearButton').addEventListener('click', () => {
 transparentInput.addEventListener('input', drawSheet);
 transparentInput.addEventListener('change', () => {
   drawSheet();
+  commitHistory();
+});
+squareFrameInput.addEventListener('change', () => {
+  if (squareFrameInput.checked) {
+    const sourceInput = lastEditedFrameDimension === 'width' ? widthInput : heightInput;
+    (sourceInput === widthInput ? heightInput : widthInput).value = sourceInput.value;
+    drawSheet();
+  }
   commitHistory();
 });
 
