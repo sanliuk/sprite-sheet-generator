@@ -228,6 +228,9 @@ button { cursor: pointer; }
 .canvas-empty p { margin: 0; color: #a3a8b1; font-size: 11px; }
 
 .export-bar { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 18px; background: var(--panel); border-top: 1px solid var(--line); }
+.credit { margin-right: auto; color: var(--muted); font-size: 11px; }
+.credit a { color: var(--accent-text); text-decoration: none; }
+.credit a:hover { color: var(--accent-dark); text-decoration: underline; }
 .export-format { height: 38px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font-size: 11px; }
 .export-format span { color: var(--muted); }
 .export-format b { font-size: 12px; }
