@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprite Sheet Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <h1>Sprite Sheet</h1>
+        <p>Generator</p>
+      </div>
+    </div>
+    <button class="icon-button" id="themeButton" aria-label="Toggle theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42M7.06 16.94l-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg>
+    </button>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <section class="panel upload-panel">
+        <div class="panel-heading">
+          <h2>Frames</h2>
+          <button class="text-button" id="clearButton">Clear all</button>
+        </div>
+
+        <label class="drop-zone" id="dropZone">
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple />
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+          </div>
+          <strong>Drop images here</strong>
+          <span>or <b>browse files</b></span>
+        </label>
+
+        <div class="frame-list" id="frameList">
+          <div class="empty-state" id="emptyState">
+            <div class="mini-grid" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <p>No frames yet</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel settings-panel">
+        <h2>Layout</h2>
+        <div class="field-grid">
+          <label class="field">
+            <span>Columns</span>
+            <input type="number" id="columnsInput" min="1" max="50" value="4" />
+          </label>
+          <label class="field">
+            <span>Rows</span>
+            <input type="number" id="rowsInput" min="1" max="50" value="4" />
+          </label>
+        </div>
+
+        <div class="field-grid compact">
+          <label class="field">
+            <span>Frame width</span>
+            <div class="unit-input"><input type="number" id="widthInput" min="1" max="2048" value="128" /><b>px</b></div>
+          </label>
+          <label class="field">
+            <span>Frame height</span>
+            <div class="unit-input"><input type="number" id="heightInput" min="1" max="2048" value="128" /><b>px</b></div>
+          </label>
+        </div>
+
+        <div class="field-grid compact">
+          <label class="field">
+            <span>Padding</span>
+            <div class="unit-input"><input type="number" id="paddingInput" min="0" max="512" value="0" /><b>px</b></div>
+          </label>
+          <label class="field">
+            <span>Margin</span>
+            <div class="unit-input"><input type="number" id="marginInput" min="0" max="512" value="0" /><b>px</b></div>
+          </label>
+        </div>
+
+        <label class="toggle-row">
+          <span>
+            <b>Transparent background</b>
+            <small>Export with alpha channel</small>
+          </span>
+          <input type="checkbox" id="transparentInput" checked />
+          <i></i>
+        </label>
+      </section>
+    </aside>
+
+    <section class="canvas-area">
+      <div class="canvas-toolbar">
+        <div class="tool-group">
+          <button class="tool-button active" id="zoomOut" aria-label="Zoom out">
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M7 10h6m1.5 1.5L20 17"/></svg>
+          </button>
+          <button class="zoom-value" id="zoomValue">100%</button>
+          <button class="tool-button" id="zoomIn" aria-label="Zoom in">
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M7 10h6m-3-3v6m5.5 1.5L20 17"/></svg>
+          </button>
+        </div>
+        <button class="fit-button" id="fitButton">
+          <svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg>
+          Fit
+        </button>
+        <div class="canvas-size" id="canvasSize">512 × 512 px</div>
+      </div>
+
+      <div class="canvas-scroll" id="canvasScroll">
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="spriteCanvas" width="512" height="512"></canvas>
+          <div class="canvas-empty" id="canvasEmpty">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <h3>Your sprite sheet preview</h3>
+            <p>Add frames to begin arranging them</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="export-bar">
+        <div class="export-format">
+          <span>Format</span>
+          <b>PNG</b>
+        </div>
+        <button class="export-button" id="exportButton">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14"/></svg>
+          Export PNG
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
