@@ -18,6 +18,70 @@ const transparentInput = document.getElementById('transparentInput');
 let frames = [];
 let zoom = 1;
 
+function evaluateArithmetic(expression) {
+  expression = expression.trim();
+  const tokens = [];
+  const tokenPattern = /\s*(\d+(?:\.\d*)?|\.\d+|[()+\-*/])/gy;
+  let position = 0;
+
+  while (position < expression.length) {
+    tokenPattern.lastIndex = position;
+    const match = tokenPattern.exec(expression);
+    if (!match) return null;
+    tokens.push(match[1]);
+    position = tokenPattern.lastIndex;
+  }
+
+  if (!tokens.length) return null;
+  let index = 0;
+
+  function parseExpression() {
+    let value = parseTerm();
+    while (tokens[index] === '+' || tokens[index] === '-') {
+      const operator = tokens[index++];
+      const right = parseTerm();
+      value = operator === '+' ? value + right : value - right;
+    }
+    return value;
+  }
+
+  function parseTerm() {
+    let value = parseFactor();
+    while (tokens[index] === '*' || tokens[index] === '/') {
+      const operator = tokens[index++];
+      const right = parseFactor();
+      if (operator === '/' && right === 0) throw new Error('Division by zero');
+      value = operator === '*' ? value * right : value / right;
+    }
+    return value;
+  }
+
+  function parseFactor() {
+    if (tokens[index] === '+' || tokens[index] === '-') {
+      const sign = tokens[index++] === '-' ? -1 : 1;
+      return sign * parseFactor();
+    }
+    if (tokens[index] === '(') {
+      index++;
+      const value = parseExpression();
+      if (tokens[index++] !== ')') throw new Error('Missing closing parenthesis');
+      return value;
+    }
+    const token = tokens[index++];
+    if (token === undefined || !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(token)) {
+      throw new Error('Expected a number');
+    }
+    return Number(token);
+  }
+
+  try {
+    const value = parseExpression();
+    return index === tokens.length && Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 function clampNumber(input, fallback = 1) {
   const value = Number.parseInt(input.value, 10);
   return Number.isFinite(value) ? Math.max(Number(input.min || 0), Math.min(Number(input.max || 100000), value)) : fallback;
@@ -148,10 +212,20 @@ document.getElementById('clearButton').addEventListener('click', () => {
   drawSheet();
 });
 
-[columnsInput, rowsInput, widthInput, heightInput, paddingInput, marginInput, transparentInput].forEach(input => {
-  input.addEventListener('input', drawSheet);
-  input.addEventListener('change', drawSheet);
+[columnsInput, rowsInput, widthInput, heightInput, paddingInput, marginInput].forEach(input => {
+  input.addEventListener('input', () => {
+    const result = evaluateArithmetic(input.value);
+    if (result === null) return;
+
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 100000);
+    const value = Math.max(min, Math.min(max, Math.trunc(result)));
+    input.value = String(value);
+    drawSheet();
+  });
 });
+transparentInput.addEventListener('input', drawSheet);
+transparentInput.addEventListener('change', drawSheet);
 
 document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(3, zoom + .25); applyZoom(); });
 document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(.25, zoom - .25); applyZoom(); });

@@ -51,36 +51,37 @@
 
       <section class="panel settings-panel">
         <h2>Layout</h2>
+        <p class="layout-hint">Use operators like <code>128*2</code> in any number field.</p>
         <div class="field-grid">
           <label class="field">
             <span>Columns</span>
-            <input type="number" id="columnsInput" min="1" max="50" value="4" />
+            <input type="text" inputmode="text" id="columnsInput" min="1" max="50" value="4" title="Supports +, -, *, /, and parentheses" />
           </label>
           <label class="field">
             <span>Rows</span>
-            <input type="number" id="rowsInput" min="1" max="50" value="4" />
+            <input type="text" inputmode="text" id="rowsInput" min="1" max="50" value="4" title="Supports +, -, *, /, and parentheses" />
           </label>
         </div>
 
         <div class="field-grid compact">
           <label class="field">
             <span>Frame width</span>
-            <div class="unit-input"><input type="number" id="widthInput" min="1" max="2048" value="128" /><b>px</b></div>
+            <div class="unit-input"><input type="text" inputmode="text" id="widthInput" min="1" max="2048" value="128" title="Supports +, -, *, /, and parentheses" /><b>px</b></div>
           </label>
           <label class="field">
             <span>Frame height</span>
-            <div class="unit-input"><input type="number" id="heightInput" min="1" max="2048" value="128" /><b>px</b></div>
+            <div class="unit-input"><input type="text" inputmode="text" id="heightInput" min="1" max="2048" value="128" title="Supports +, -, *, /, and parentheses" /><b>px</b></div>
           </label>
         </div>
 
         <div class="field-grid compact">
           <label class="field">
             <span>Padding</span>
-            <div class="unit-input"><input type="number" id="paddingInput" min="0" max="512" value="0" /><b>px</b></div>
+            <div class="unit-input"><input type="text" inputmode="text" id="paddingInput" min="0" max="512" value="0" title="Supports +, -, *, /, and parentheses" /><b>px</b></div>
           </label>
           <label class="field">
             <span>Margin</span>
-            <div class="unit-input"><input type="number" id="marginInput" min="0" max="512" value="0" /><b>px</b></div>
+            <div class="unit-input"><input type="text" inputmode="text" id="marginInput" min="0" max="512" value="0" title="Supports +, -, *, /, and parentheses" /><b>px</b></div>
           </label>
         </div>
 
