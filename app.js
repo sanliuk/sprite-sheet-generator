@@ -204,10 +204,10 @@ async function loadFiles(fileList) {
   if (loadedFrames.length) {
     frames.push(...loadedFrames);
     renderFrames();
-    drawSheet();
-    commitHistory();
+    suggestLayout(failedFiles.length ? `Could not load: ${failedFiles.join(', ')}` : undefined);
+    return;
   }
-  setStatus(failedFiles.length ? `Could not load: ${failedFiles.join(', ')}` : `${loadedFrames.length} texture${loadedFrames.length === 1 ? '' : 's'} added.`);
+  setStatus(`Could not load: ${failedFiles.join(', ')}`);
 }
 
 function renderFrames() {
@@ -258,7 +258,7 @@ function getLayout() {
   };
 }
 
-function suggestLayout() {
+function suggestLayout(additionalStatus = '') {
   if (!frames.length) {
     setStatus('Add textures before arranging a sprite sheet.');
     return;
@@ -296,7 +296,8 @@ function suggestLayout() {
   rowsInput.value = String(bestLayout.rows);
   drawSheet();
   commitHistory();
-  setStatus(`Suggested a ${bestLayout.columns}-column × ${bestLayout.rows}-row layout for ${count} textures. Adjust the settings or drag frames to refine it.`);
+  const suggestion = `Suggested a ${bestLayout.columns}-column × ${bestLayout.rows}-row layout for ${count} textures. Adjust the settings or drag frames to refine it.`;
+  setStatus(additionalStatus ? `${suggestion} ${additionalStatus}` : suggestion);
 }
 
 function drawSheet() {

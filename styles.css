@@ -85,6 +85,8 @@ button { cursor: pointer; }
   height: calc(100vh - 72px);
   display: grid;
   grid-template-columns: 320px minmax(680px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
 }
 
 .sidebar {
@@ -92,12 +94,14 @@ button { cursor: pointer; }
   flex-direction: column;
   background: var(--panel);
   border-right: 1px solid var(--line);
+  min-width: 0;
   min-height: 0;
+  overflow-y: auto;
 }
 
 .panel { padding: 20px 22px; }
 .upload-panel { flex: 1; min-height: 300px; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
-.settings-panel { height: 390px; }
+.settings-panel { height: 390px; flex-shrink: 0; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; }
 .panel h2 { margin: 0 0 16px; font-size: 13px; }
 .layout-hint { margin: -9px 0 14px; color: var(--muted); font-size: 10px; }
@@ -197,7 +201,7 @@ button { cursor: pointer; }
 .toggle-row input:checked + i { background: var(--accent); }
 .toggle-row input:checked + i::after { transform: translateX(16px); }
 
-.canvas-area { min-width: 0; height: 100%; display: grid; grid-template-rows: 58px minmax(0,1fr) 72px; }
+.canvas-area { min-width: 0; min-height: 0; height: 100%; display: grid; grid-template-rows: 58px minmax(0,1fr) 72px; }
 .canvas-toolbar { display: flex; align-items: center; gap: 8px; padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .tool-group { display: flex; gap: 4px; }
 .tool-button { width: 34px; height: 34px; border: 0; background: transparent; }
@@ -212,6 +216,8 @@ button { cursor: pointer; }
 
 .canvas-scroll {
   overflow: auto;
+  min-width: 0;
+  min-height: 0;
   display: grid;
   place-items: center;
   background-color: var(--canvas);
