@@ -170,6 +170,20 @@ document.getElementById('exportButton').addEventListener('click', () => {
   link.click();
 });
 
-document.getElementById('themeButton').addEventListener('click', () => document.body.classList.toggle('dark'));
+const themeButton = document.getElementById('themeButton');
+
+function setTheme(theme) {
+  const isDark = theme === 'dark';
+  document.body.classList.toggle('dark', isDark);
+  themeButton.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  localStorage.setItem('sprite-sheet-theme', theme);
+}
+
+themeButton.addEventListener('click', () => {
+  setTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+});
+
+const savedTheme = localStorage.getItem('sprite-sheet-theme');
+setTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
 drawSheet();
