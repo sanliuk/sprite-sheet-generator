@@ -2,43 +2,27 @@
 
 Browser-based sprite sheet generator with PNG export.
 
-## Come funziona
+## How it works
 
-### 1. Carica i frame
+### 1. Add your frames
 
-![Stato iniziale](demo-screenshots/03-empty-start.png)
+![The app ready for images to be added](demo-screenshots/03-empty-start.png)
 
-Trascina una o più immagini nel pannello **Frames** oppure selezionale con **browse files**. Puoi caricare PNG, JPEG e WebP.
+Drop images into **Frames** or choose them with **browse files**. PNG, JPEG, and WebP images are supported. Loaded images appear as reorderable thumbnails.
 
-### 2. Genera e rifinisci la sprite sheet
+### 2. Arrange the sprite sheet
 
-![Frame caricati e disposizione automatica](demo-screenshots/01-loaded-and-arranged.png)
+![Loaded frames arranged in a sprite sheet](demo-screenshots/01-loaded-and-arranged.png)
 
-1. I frame appariranno nell'elenco a sinistra.
-2. Premi **Auto arrange**: il programma usa le dimensioni maggiori tra i frame e propone colonne e righe con meno spazi inutilizzati.
-3. Modifica colonne, righe, dimensioni, padding e margin per affinare il risultato.
-4. Trascina i frame nell'elenco per cambiarne l'ordine.
-5. Usa zoom, **Fit**, annulla e ripristina mentre lavori sulla preview.
+Click **Auto arrange** to suggest a grid and frame size based on the largest images. Adjust columns, rows, frame dimensions, padding, and margin to refine the preview. Drag thumbnails to change their order; use zoom and **Fit** to inspect the result.
 
-### 3. Controlla proporzioni, sfondo ed export
+### 3. Refine and export
 
-![Controlli layout](demo-screenshots/02-layout-controls.png)
+![Layout settings and PNG export controls](demo-screenshots/02-layout-controls.png)
 
-- Attiva **Square frame** per mantenere larghezza e altezza sincronizzate.
-- Usa `128*2`, `64+32` o altre espressioni nei campi numerici.
-- **Transparent background** mantiene l'alpha channel nell'export PNG.
-- Al termine premi **Export PNG**.
+- Enable **Square frame** to keep frame width and height in sync.
+- Enter arithmetic expressions such as `128*2` in numeric fields.
+- Keep **Transparent background** enabled to preserve the PNG alpha channel.
+- Click **Export PNG** to download the sprite sheet.
 
-## Caratteristiche
-
-- Disposizione automatica bilanciata usando le dimensioni maggiori dei texture caricati.
-- Modifica manuale di griglia, frame, padding e margin.
-- Riordino dei frame tramite drag and drop.
-- Frame quadrati sincronizzati.
-- Zoom, Fit, undo e redo.
-- Esportazione PNG con sfondo trasparente opzionale.
-
-## Scorciatoie
-
-- Undo: `Ctrl+Z` / `Cmd+Z`
-- Redo: `Ctrl+Y`, `Ctrl+Shift+Z` / `Cmd+Y`, `Cmd+Shift+Z`
+Undo and redo layout and frame changes with the toolbar or `Ctrl+Z` / `Ctrl+Y` (`Ctrl+Shift+Z` also redoes; use `Cmd` on macOS).
